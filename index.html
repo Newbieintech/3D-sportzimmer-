@@ -50,7 +50,7 @@ h3{font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
 <div id="list"></div>
 <div id="sel"></div>
 <div class="row"><button id="rot">Drehen 90°</button><button id="reset">Layout zurücksetzen</button></div>
-<p id="note">Raummaße aus deiner Skizze (Deckenhöhe 248 cm). Fenster- und Türhöhen, Sockel und Steckdosen sind aus den Fotos geschätzt. Sportwand: The Frame 55 Zoll mittig an der Wand, Unterkante 85 cm. Decke: zwei Lindby-Linaro-Schienen (200 cm, je 4 GU10-Spots) an den beiden Deckenauslässen. Hantelbank-Maße angenommen. Rechts neben dem TV die Nala-Sprossenwand (230 cm hoch, 70 cm breit, Wandabstand geschätzt) mit Klimmzugstange, daneben der Spiegel.</p>
+<p id="note">Raummaße aus deiner Skizze (Deckenhöhe 248 cm). Fenster- und Türhöhen, Sockel und Steckdosen sind aus den Fotos geschätzt. Sportwand: The Frame 55 Zoll mittig an der Wand, Unterkante 85 cm. Boden im Sportbereich bis zur Bodenschiene mit Kork-Puzzlematten (Kachelmaß 60 × 60 × 1 cm angenommen). Decke: zwei Lindby-Linaro-Schienen (200 cm, je 4 GU10-Spots) an den beiden Deckenauslässen. Hantelbank-Maße angenommen. Rechts neben dem TV die Nala-Sprossenwand (230 cm hoch, 70 cm breit, Wandabstand geschätzt) mit Klimmzugstange, daneben der Spiegel.</p>
 </details></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="labels"></div>
@@ -121,6 +121,20 @@ function floorTex(){const c=document.createElement('canvas');c.width=c.height=10
 const fs=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(S(x),-S(z))));
 const fg=new THREE.ShapeGeometry(fs);fg.rotateX(-Math.PI/2);
 scene.add(new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:floorTex(),roughness:.55,side:THREE.DoubleSide})));
+// Kork-Puzzlematten im Sportbereich (bis zur Bodenschiene), Kacheln 60 × 60 × 1 cm angenommen
+function corkTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#b8885a';x.fillRect(0,0,512,512);
+ for(let i=0;i<9000;i++){const l=40+Math.random()*25;x.fillStyle=`hsla(${26+Math.random()*10},45%,${l}%,.55)`;x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}
+ x.strokeStyle='rgba(60,38,20,.75)';x.lineWidth=3;x.beginPath();
+ const edge=(x0,y0,x1,y1)=>{const dx=(x1-x0)/6,dy=(y1-y0)/6,nx=-dy,ny=dx;x.moveTo(x0,y0);
+  for(let k=0;k<6;k++){const ax=x0+dx*k,ay=y0+dy*k,bx=ax+dx,by=ay+dy,sg=k%2?-1:1;
+   if(k===0||k===5){x.lineTo(bx,by);continue}
+   x.lineTo(ax+dx*.25,ay+dy*.25);x.lineTo(ax+dx*.15+nx*.55*sg,ay+dy*.15+ny*.55*sg);x.lineTo(ax+dx*.85+nx*.55*sg,ay+dy*.85+ny*.55*sg);x.lineTo(ax+dx*.75,ay+dy*.75);x.lineTo(bx,by)}};
+ edge(0,1.5,512,1.5);edge(1.5,0,1.5,512);x.stroke();
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/.6,1/.6);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+const MAT=[[0,0],[367,0],[367,249],[33,249],[33,210],[0,210]];
+const mg=new THREE.ShapeGeometry(new THREE.Shape(MAT.map(([x,z])=>new THREE.Vector2(S(x),-S(z)))));mg.rotateX(-Math.PI/2);
+const mats=new THREE.Mesh(mg,new THREE.MeshStandardMaterial({map:corkTex(),roughness:.9,side:THREE.DoubleSide}));mats.position.y=S(1);scene.add(mats);
+B(scene,334,1,0.4,200,0.5,248.8,mat(0x1c1c1c));B(scene,0.4,1,39,33.2,0.5,229.5,mat(0x1c1c1c));
 const cs=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(S(x),S(z))));
 const cg=new THREE.ShapeGeometry(cs);cg.rotateX(Math.PI/2);
 const ceiling=new THREE.Mesh(cg,mat(0xf4f2ee,{side:THREE.DoubleSide}));ceiling.position.y=S(H);scene.add(ceiling);
@@ -232,7 +246,7 @@ const BUILD={
   const L=[[18,7.5],[35,6.8],[52,6],[69,5.3],[86,4.6]];
   L.forEach(([y,r],i)=>[-1,1].forEach(sd=>{const zo=sd*(13+(i%2)*9);B(g,4,3,Math.abs(zo)+4,0,y,zo/2,st);B(g,22,4,4,0,y+1,zo,st);if(i<4)dumb(g,0,y+3+r,zo,r)}))},
  db(g){dumb(g,0,7,-10,7);dumb(g,0,7,10,7)},
- rug(g){B(g,230,1.2,250,0,.6,0,new THREE.MeshStandardMaterial({map:rugTex(),roughness:1}))}
+ rug(g){B(g,230,1.2,250,0,1.6,0,new THREE.MeshStandardMaterial({map:rugTex(),roughness:1}))}
 };
 const pick=[];
 items.forEach(it=>{const g=new THREE.Group();BUILD[it.id](g);g.traverse(o=>{if(o.isMesh){o.userData.item=it;pick.push(o)}});
