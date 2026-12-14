@@ -58,6 +58,7 @@ h3{font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
 <script>
 {
 const S=v=>v/100, H=248;
+if(innerWidth<700)document.querySelector('#ui details').open=false;
 // Grundriss in cm (x nach rechts, z nach unten wie auf der Skizze)
 const P=[[0,0],[367,0],[367,256],[441,256],[441,502],[148,502],[148,455],[115,455],[115,252],[33,252],[33,210],[0,210]];
 const DARK=0x26434a, WHITE=0xefede8;
